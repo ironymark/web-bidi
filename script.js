@@ -219,4 +219,142 @@ document.addEventListener('DOMContentLoaded', function() {
         mainContent.querySelector('h3').textContent = text.heading;
         mainContent.querySelector('p').textContent = text.content;
     });
+
+    // Character Palette Functionality
+    const charPalette = document.getElementById('char-palette');
+    const paletteToggle = document.getElementById('palette-toggle');
+    const charButtons = document.querySelectorAll('.char-btn');
+
+    // Track currently focused textarea or input
+    let focusedElement = null;
+
+    // Track focus on all textareas and text inputs
+    document.addEventListener('focusin', (e) => {
+        if (e.target.tagName === 'TEXTAREA' ||
+            (e.target.tagName === 'INPUT' && e.target.type === 'text')) {
+            focusedElement = e.target;
+        }
+    });
+
+    // Toggle palette minimize/maximize
+    paletteToggle.addEventListener('click', () => {
+        charPalette.classList.toggle('minimized');
+        paletteToggle.textContent = charPalette.classList.contains('minimized') ? '+' : '−';
+        paletteToggle.title = charPalette.classList.contains('minimized') ? 'Maximize' : 'Minimize';
+    });
+
+    // Character button click handler
+    charButtons.forEach(button => {
+        button.addEventListener('click', async () => {
+            const char = button.getAttribute('data-char');
+
+            if (focusedElement &&
+                (focusedElement.tagName === 'TEXTAREA' ||
+                 (focusedElement.tagName === 'INPUT' && focusedElement.type === 'text'))) {
+
+                // Insert at caret position
+                const start = focusedElement.selectionStart;
+                const end = focusedElement.selectionEnd;
+                const text = focusedElement.value;
+
+                // Insert character at cursor position
+                focusedElement.value = text.substring(0, start) + char + text.substring(end);
+
+                // Move cursor after inserted character
+                const newPosition = start + char.length;
+                focusedElement.selectionStart = newPosition;
+                focusedElement.selectionEnd = newPosition;
+
+                // Trigger input event to update any connected outputs
+                focusedElement.dispatchEvent(new Event('input', { bubbles: true }));
+
+                // Refocus the element
+                focusedElement.focus();
+
+                // Visual feedback
+                button.style.backgroundColor = '#4CAF50';
+                button.style.borderColor = '#4CAF50';
+                setTimeout(() => {
+                    button.style.backgroundColor = '';
+                    button.style.borderColor = '';
+                }, 200);
+            } else {
+                // No focused textarea - copy to clipboard
+                try {
+                    await navigator.clipboard.writeText(char);
+
+                    // Visual feedback for clipboard copy
+                    button.style.backgroundColor = '#FF9800';
+                    button.style.borderColor = '#FF9800';
+                    button.style.color = 'white';
+
+                    // Show temporary tooltip
+                    const tooltip = document.createElement('div');
+                    tooltip.textContent = 'Copied!';
+                    tooltip.style.position = 'fixed';
+                    tooltip.style.bottom = '80px';
+                    tooltip.style.right = '40px';
+                    tooltip.style.background = '#333';
+                    tooltip.style.color = 'white';
+                    tooltip.style.padding = '8px 16px';
+                    tooltip.style.borderRadius = '6px';
+                    tooltip.style.zIndex = '1001';
+                    tooltip.style.animation = 'fadeIn 0.3s ease-in';
+                    document.body.appendChild(tooltip);
+
+                    setTimeout(() => {
+                        tooltip.remove();
+                        button.style.backgroundColor = '';
+                        button.style.borderColor = '';
+                        button.style.color = '';
+                    }, 1000);
+                } catch (err) {
+                    console.error('Failed to copy to clipboard:', err);
+                }
+            }
+        });
+    });
+
+    // Make palette draggable
+    let isDragging = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+    let xOffset = 0;
+    let yOffset = 0;
+
+    const paletteHeader = document.querySelector('.palette-header');
+
+    paletteHeader.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', dragEnd);
+
+    function dragStart(e) {
+        if (e.target === paletteToggle) return;
+
+        initialX = e.clientX - xOffset;
+        initialY = e.clientY - yOffset;
+        isDragging = true;
+        charPalette.style.cursor = 'grabbing';
+    }
+
+    function drag(e) {
+        if (isDragging) {
+            e.preventDefault();
+            currentX = e.clientX - initialX;
+            currentY = e.clientY - initialY;
+            xOffset = currentX;
+            yOffset = currentY;
+
+            charPalette.style.transform = `translate(${currentX}px, ${currentY}px)`;
+        }
+    }
+
+    function dragEnd(e) {
+        initialX = currentX;
+        initialY = currentY;
+        isDragging = false;
+        charPalette.style.cursor = '';
+    }
 });
