@@ -333,10 +333,16 @@ document.addEventListener('DOMContentLoaded', function() {
     function dragStart(e) {
         if (e.target === paletteToggle) return;
 
+        e.preventDefault(); // Prevent text selection
         initialX = e.clientX - xOffset;
         initialY = e.clientY - yOffset;
         isDragging = true;
         charPalette.style.cursor = 'grabbing';
+        paletteHeader.style.cursor = 'grabbing';
+
+        // Disable text selection on body while dragging
+        document.body.style.userSelect = 'none';
+        document.body.style.webkitUserSelect = 'none';
     }
 
     function drag(e) {
@@ -352,9 +358,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function dragEnd(e) {
-        initialX = currentX;
-        initialY = currentY;
-        isDragging = false;
-        charPalette.style.cursor = '';
+        if (isDragging) {
+            initialX = currentX;
+            initialY = currentY;
+            isDragging = false;
+            charPalette.style.cursor = '';
+            paletteHeader.style.cursor = 'move';
+
+            // Re-enable text selection
+            document.body.style.userSelect = '';
+            document.body.style.webkitUserSelect = '';
+        }
     }
 });
