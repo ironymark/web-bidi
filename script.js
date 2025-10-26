@@ -17,13 +17,156 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Bidi character mapping
+    const bidiChars = {
+        '\u200E': 'LRM',
+        '\u200F': 'RLM',
+        '\u202A': 'LRE',
+        '\u202B': 'RLE',
+        '\u202D': 'LRO',
+        '\u202E': 'RLO',
+        '\u202C': 'PDF',
+        '\u2066': 'LRI',
+        '\u2067': 'RLI',
+        '\u2068': 'FSI',
+        '\u2069': 'PDI',
+        '\u061C': 'ALM'
+    };
+
+    // Function to get plain text from bidi editor
+    function getBidiEditorText(element) {
+        let text = '';
+        element.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                text += node.textContent;
+            } else if (node.classList && node.classList.contains('bidi-char')) {
+                text += node.getAttribute('data-char');
+            }
+        });
+        return text;
+    }
+
+    // Function to render bidi editor content with visible control characters
+    function renderBidiEditor(element, text) {
+        element.innerHTML = '';
+
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+
+            if (bidiChars[char]) {
+                // Create visible bidi character span
+                const span = document.createElement('span');
+                span.className = 'bidi-char';
+                span.setAttribute('data-char', char);
+                span.textContent = bidiChars[char];
+                span.contentEditable = 'false';
+                element.appendChild(span);
+            } else {
+                // Regular text node
+                element.appendChild(document.createTextNode(char));
+            }
+        }
+    }
+
+    // Function to save cursor position
+    function saveCursorPosition(element) {
+        const selection = window.getSelection();
+        if (selection.rangeCount === 0) return null;
+
+        const range = selection.getRangeAt(0);
+        let position = 0;
+        let node = element.firstChild;
+        let found = false;
+
+        while (node) {
+            if (node === range.startContainer) {
+                position += range.startOffset;
+                found = true;
+                break;
+            }
+
+            if (node.nodeType === Node.TEXT_NODE) {
+                position += node.textContent.length;
+            } else if (node.classList && node.classList.contains('bidi-char')) {
+                position += 1;
+            }
+
+            node = node.nextSibling;
+        }
+
+        return found ? position : null;
+    }
+
+    // Function to restore cursor position
+    function restoreCursorPosition(element, position) {
+        if (position === null) return;
+
+        const selection = window.getSelection();
+        const range = document.createRange();
+        let currentPos = 0;
+        let node = element.firstChild;
+        let found = false;
+
+        while (node && !found) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const nodeLength = node.textContent.length;
+                if (currentPos + nodeLength >= position) {
+                    range.setStart(node, position - currentPos);
+                    range.collapse(true);
+                    found = true;
+                }
+                currentPos += nodeLength;
+            } else if (node.classList && node.classList.contains('bidi-char')) {
+                if (currentPos + 1 >= position) {
+                    // Position after the bidi char
+                    if (node.nextSibling) {
+                        range.setStartBefore(node.nextSibling);
+                    } else {
+                        range.setStartAfter(node);
+                    }
+                    range.collapse(true);
+                    found = true;
+                }
+                currentPos += 1;
+            }
+
+            node = node.nextSibling;
+        }
+
+        if (found) {
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+    }
+
+    // Setup bidi editor
+    function setupBidiEditor(editor, output) {
+        // Initialize with rendered content
+        const initialText = getBidiEditorText(editor);
+        renderBidiEditor(editor, initialText);
+        if (output) output.textContent = initialText;
+
+        // Handle input events
+        editor.addEventListener('input', () => {
+            const cursorPos = saveCursorPosition(editor);
+            const text = getBidiEditorText(editor);
+            renderBidiEditor(editor, text);
+            restoreCursorPosition(editor, cursorPos);
+            if (output) output.textContent = text;
+        });
+
+        // Handle paste events - paste plain text only
+        editor.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const text = e.clipboardData.getData('text/plain');
+            document.execCommand('insertText', false, text);
+        });
+    }
+
     // Example 1: Basic mixed text
     const example1Input = document.getElementById('example1-input');
     const example1Output = document.getElementById('example1-output');
-
-    example1Input.addEventListener('input', () => {
-        example1Output.textContent = example1Input.value;
-    });
+    setupBidiEditor(example1Input, example1Output);
 
     // Example 2: Directional marks
     const example2Control = document.getElementById('example2-control');
@@ -45,13 +188,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const example3Input = document.getElementById('example3-input');
     const example3Output = document.getElementById('example3-output');
     const example3Button = document.getElementById('example3-add-isolate');
-
-    example3Input.addEventListener('input', () => {
-        example3Output.textContent = example3Input.value;
-    });
+    setupBidiEditor(example3Input, example3Output);
 
     example3Button.addEventListener('click', () => {
-        const text = example3Input.value;
+        const text = getBidiEditorText(example3Input);
         const quoteMatch = text.match(/"([^"]*)"/);
 
         if (quoteMatch) {
@@ -59,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const FSI = '\u2066';
             const PDI = '\u2069';
             const newText = text.replace(/"([^"]*)"/, `"${FSI}${quotedText}${PDI}"`);
-            example3Input.value = newText;
+            renderBidiEditor(example3Input, newText);
             example3Output.textContent = newText;
         }
     });
@@ -228,10 +368,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Track currently focused textarea or input
     let focusedElement = null;
 
-    // Track focus on all textareas and text inputs
+    // Track focus on all textareas, text inputs, and bidi editors
     document.addEventListener('focusin', (e) => {
         if (e.target.tagName === 'TEXTAREA' ||
-            (e.target.tagName === 'INPUT' && e.target.type === 'text')) {
+            (e.target.tagName === 'INPUT' && e.target.type === 'text') ||
+            (e.target.classList && e.target.classList.contains('bidi-editor'))) {
             focusedElement = e.target;
         }
     });
@@ -248,38 +389,66 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', async () => {
             const char = button.getAttribute('data-char');
 
-            if (focusedElement &&
-                (focusedElement.tagName === 'TEXTAREA' ||
-                 (focusedElement.tagName === 'INPUT' && focusedElement.type === 'text'))) {
+            if (focusedElement) {
+                // Check if it's a bidi editor
+                if (focusedElement.classList && focusedElement.classList.contains('bidi-editor')) {
+                    // Insert into bidi editor
+                    const selection = window.getSelection();
+                    if (selection.rangeCount > 0) {
+                        const range = selection.getRangeAt(0);
+                        range.deleteContents();
+                        const textNode = document.createTextNode(char);
+                        range.insertNode(textNode);
+                        range.setStartAfter(textNode);
+                        range.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                    }
 
-                // Insert at caret position
-                const start = focusedElement.selectionStart;
-                const end = focusedElement.selectionEnd;
-                const text = focusedElement.value;
+                    // Trigger input event to re-render
+                    focusedElement.dispatchEvent(new Event('input', { bubbles: true }));
+                    focusedElement.focus();
 
-                // Insert character at cursor position
-                focusedElement.value = text.substring(0, start) + char + text.substring(end);
+                    // Visual feedback
+                    button.style.backgroundColor = '#4CAF50';
+                    button.style.borderColor = '#4CAF50';
+                    setTimeout(() => {
+                        button.style.backgroundColor = '';
+                        button.style.borderColor = '';
+                    }, 200);
+                }
+                else if (focusedElement.tagName === 'TEXTAREA' ||
+                    (focusedElement.tagName === 'INPUT' && focusedElement.type === 'text')) {
 
-                // Move cursor after inserted character
-                const newPosition = start + char.length;
-                focusedElement.selectionStart = newPosition;
-                focusedElement.selectionEnd = newPosition;
+                    // Insert at caret position in regular textarea/input
+                    const start = focusedElement.selectionStart;
+                    const end = focusedElement.selectionEnd;
+                    const text = focusedElement.value;
 
-                // Trigger input event to update any connected outputs
-                focusedElement.dispatchEvent(new Event('input', { bubbles: true }));
+                    // Insert character at cursor position
+                    focusedElement.value = text.substring(0, start) + char + text.substring(end);
 
-                // Refocus the element
-                focusedElement.focus();
+                    // Move cursor after inserted character
+                    const newPosition = start + char.length;
+                    focusedElement.selectionStart = newPosition;
+                    focusedElement.selectionEnd = newPosition;
 
-                // Visual feedback
-                button.style.backgroundColor = '#4CAF50';
-                button.style.borderColor = '#4CAF50';
-                setTimeout(() => {
-                    button.style.backgroundColor = '';
-                    button.style.borderColor = '';
-                }, 200);
+                    // Trigger input event to update any connected outputs
+                    focusedElement.dispatchEvent(new Event('input', { bubbles: true }));
+
+                    // Refocus the element
+                    focusedElement.focus();
+
+                    // Visual feedback
+                    button.style.backgroundColor = '#4CAF50';
+                    button.style.borderColor = '#4CAF50';
+                    setTimeout(() => {
+                        button.style.backgroundColor = '';
+                        button.style.borderColor = '';
+                    }, 200);
+                }
             } else {
-                // No focused textarea - copy to clipboard
+                // No focused element - copy to clipboard
                 try {
                     await navigator.clipboard.writeText(char);
 

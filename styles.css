@@ -205,6 +205,65 @@ textarea:focus, input[type="text"]:focus, select:focus {
     border-color: #667eea;
 }
 
+/* Bidi Editor for Tab 1 */
+.bidi-editor {
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 1em;
+    font-family: 'Courier New', monospace;
+    transition: border-color 0.3s ease;
+    width: 100%;
+    min-height: 80px;
+    background: white;
+    direction: ltr;
+    unicode-bidi: bidi-override;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.bidi-editor:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.bidi-editor:empty:before {
+    content: attr(data-placeholder);
+    color: #999;
+    font-style: italic;
+}
+
+/* Bidi control character visualization */
+.bidi-char {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin: 0 1px;
+    vertical-align: middle;
+    cursor: text;
+    user-select: all;
+    white-space: nowrap;
+}
+
+.bidi-char[data-char="\u200E"] { background: #4CAF50; }  /* LRM - Green */
+.bidi-char[data-char="\u200F"] { background: #F44336; }  /* RLM - Red */
+.bidi-char[data-char="\u202A"] { background: #2196F3; }  /* LRE - Blue */
+.bidi-char[data-char="\u202B"] { background: #FF5722; }  /* RLE - Deep Orange */
+.bidi-char[data-char="\u202D"] { background: #00BCD4; }  /* LRO - Cyan */
+.bidi-char[data-char="\u202E"] { background: #E91E63; }  /* RLO - Pink */
+.bidi-char[data-char="\u202C"] { background: #9C27B0; }  /* PDF - Purple */
+.bidi-char[data-char="\u2066"] { background: #8BC34A; }  /* LRI - Light Green */
+.bidi-char[data-char="\u2067"] { background: #FF9800; }  /* RLI - Orange */
+.bidi-char[data-char="\u2068"] { background: #009688; }  /* FSI - Teal */
+.bidi-char[data-char="\u2069"] { background: #673AB7; }  /* PDI - Deep Purple */
+.bidi-char[data-char="\u061C"] { background: #795548; }  /* ALM - Brown */
+
+
 .output-box {
     padding: 15px;
     background: #f9f9f9;
