@@ -166,21 +166,45 @@ document.addEventListener('DOMContentLoaded', function() {
     // Example 1: Basic mixed text
     const example1Input = document.getElementById('example1-input');
     const example1Output = document.getElementById('example1-output');
+    const example1Direction = document.getElementById('example1-direction');
     setupBidiEditor(example1Input, example1Output);
+
+    // Handle direction change for example 1
+    example1Direction.addEventListener('change', () => {
+        const dir = example1Direction.value;
+        if (dir === 'natural') {
+            example1Output.setAttribute('dir', 'auto');
+            example1Output.style.direction = '';
+        } else {
+            example1Output.setAttribute('dir', dir);
+        }
+    });
 
     // Example 2: Directional marks
     const example2Control = document.getElementById('example2-control');
     const example2Output = document.getElementById('example2-output');
+    const example2Direction = document.getElementById('example2-direction');
 
     example2Control.addEventListener('change', () => {
-        const baseText = 'Call +972-123-4567 الآن';
+        const baseText = 'اتصل +972-123-4567 الآن';
         const controlChar = example2Control.value;
 
         if (controlChar) {
             // Add control character after the phone number
-            example2Output.textContent = 'Call +972-123-4567' + controlChar + ' الآن';
+            example2Output.textContent = 'اتصل ' + controlChar + '+972-123-4567 الآن';
         } else {
             example2Output.textContent = baseText;
+        }
+    });
+
+    // Handle direction change for example 2
+    example2Direction.addEventListener('change', () => {
+        const dir = example2Direction.value;
+        if (dir === 'natural') {
+            example2Output.setAttribute('dir', 'auto');
+            example2Output.style.direction = '';
+        } else {
+            example2Output.setAttribute('dir', dir);
         }
     });
 
@@ -188,6 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const example3Input = document.getElementById('example3-input');
     const example3Output = document.getElementById('example3-output');
     const example3Button = document.getElementById('example3-add-isolate');
+    const example3Direction = document.getElementById('example3-direction');
     setupBidiEditor(example3Input, example3Output);
 
     example3Button.addEventListener('click', () => {
@@ -196,11 +221,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (quoteMatch) {
             const quotedText = quoteMatch[1];
-            const FSI = '\u2066';
+            const FSI = '\u2068';
             const PDI = '\u2069';
             const newText = text.replace(/"([^"]*)"/, `"${FSI}${quotedText}${PDI}"`);
             renderBidiEditor(example3Input, newText);
             example3Output.textContent = newText;
+        }
+    });
+
+    // Handle direction change for example 3
+    example3Direction.addEventListener('change', () => {
+        const dir = example3Direction.value;
+        if (dir === 'natural') {
+            example2Output.setAttribute('dir', "auto");
+            example3Output.style.direction = '';
+        } else {
+            example3Output.setAttribute('dir', dir);
         }
     });
 

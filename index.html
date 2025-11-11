@@ -39,7 +39,15 @@
                         </div>
                         <div class="preview">
                             <label>Result:</label>
-                            <div id="example1-output" class="output-box">Hello مرحبا World عالم 123</div>
+                            <div id="example1-output" class="output-box" dir="auto">Hello مرحبا World عالم 123</div>
+                            <div class="direction-controls">
+                                <label>Display direction:</label>
+                                <select id="example1-direction" class="direction-select">
+                                    <option value="natural">Natural (auto)</option>
+                                    <option value="ltr">LTR</option>
+                                    <option value="rtl">RTL</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -68,17 +76,25 @@
                     <div class="editor-preview">
                         <div class="editor">
                             <label>Original Text:</label>
-                            <div class="output-box">Call +972-123-4567 الآن</div>
+                            <div class="output-box">اتصل +972-123-4567 الآن</div>
                             <label>Add Control:</label>
                             <select id="example2-control">
                                 <option value="">None</option>
-                                <option value="\u200E">Add LRM (U+200E)</option>
-                                <option value="\u200F">Add RLM (U+200F)</option>
+                                <option value="‎">Add LRM (U+200E)</option>
+                                <option value="‏">Add RLM (U+200F)</option>
                             </select>
                         </div>
                         <div class="preview">
                             <label>Result:</label>
-                            <div id="example2-output" class="output-box">Call +972-123-4567 الآن</div>
+                            <div id="example2-output" class="output-box" dir="auto">اتصل +972-123-4567 الآن</div>
+                            <div class="direction-controls">
+                                <label>Display direction:</label>
+                                <select id="example2-direction" class="direction-select">
+                                    <option value="natural">Natural (auto)</option>
+                                    <option value="ltr">LTR</option>
+                                    <option value="rtl">RTL</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -94,7 +110,15 @@
                         </div>
                         <div class="preview">
                             <label>Result:</label>
-                            <div id="example3-output" class="output-box">The title is "مرحبا World" in the document.</div>
+                            <div id="example3-output" class="output-box" dir="auto">The title is "مرحبا World" in the document.</div>
+                            <div class="direction-controls">
+                                <label>Display direction:</label>
+                                <select id="example3-direction" class="direction-select">
+                                    <option value="natural">Natural (auto)</option>
+                                    <option value="ltr">LTR</option>
+                                    <option value="rtl">RTL</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>

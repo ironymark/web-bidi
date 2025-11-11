@@ -205,6 +205,29 @@ textarea:focus, input[type="text"]:focus, select:focus {
     border-color: #667eea;
 }
 
+/* Direction Controls */
+.direction-controls {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.direction-controls label {
+    font-size: 0.85em;
+    font-weight: normal;
+    text-transform: none;
+}
+
+.direction-select {
+    padding: 6px 10px;
+    font-size: 0.9em;
+    flex: 1;
+}
+
+
 /* Bidi Editor for Tab 1 */
 .bidi-editor {
     padding: 12px;
